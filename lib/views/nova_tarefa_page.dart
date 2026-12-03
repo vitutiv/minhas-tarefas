@@ -1,12 +1,26 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:minhas_tarefas/viewmodels/tarefa_viewmodel.dart';
 
-class NovaTarefaPage extends StatelessWidget {
-  new({super.key, required this.viewModel});
+import '../view_models/tarefa_view_model.dart';
+
+class NovaTarefaPage extends StatefulWidget {
+  const NovaTarefaPage({super.key, required this.viewModel});
 
   final TarefaViewModel viewModel;
+
+  @override
+  State<NovaTarefaPage> createState() => _NovaTarefaPageState();
+}
+
+class _NovaTarefaPageState extends State<NovaTarefaPage> {
   final tituloController = TextEditingController();
   final descricaoController = TextEditingController();
+
+  @override
+  void dispose() {
+    tituloController.dispose();
+    descricaoController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,15 +31,16 @@ class NovaTarefaPage extends StatelessWidget {
           IconButton(
             icon: Icon(Icons.save),
             onPressed: () {
-              if (tituloController.text.isEmpty) {
+              if (tituloController.text.trim().isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Por favor preencha o título!')),
                 );
               } else {
-                viewModel.adicionarTarefa(
+                widget.viewModel.adicionarTarefa(
                   tituloController.text,
                   descricaoController.text,
                 );
+
                 Navigator.pop(context);
               }
             },

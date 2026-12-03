@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../repositories/tarefa_repository.dart';
-import '../viewmodels/tarefa_viewmodel.dart';
+import '../view_models/tarefa_view_model.dart';
 import 'nova_tarefa_page.dart';
 
 class TarefasHomePage extends StatefulWidget {
@@ -31,6 +31,7 @@ class _TarefasHomePageState extends State<TarefasHomePage> {
   void initState() {
     super.initState();
     viewModel = TarefaViewModel(TarefaRepository());
+    viewModel.inicializarRepositorio();
   }
 
   @override
@@ -62,8 +63,17 @@ class _TarefasHomePageState extends State<TarefasHomePage> {
         // in the middle of the parent.
         child: ListenableBuilder(
           listenable: viewModel,
-          builder: (context, child) => viewModel.tarefas.isEmpty
-              ? Text('Nenhuma tarefa. Por favor, clique no "+" para adicionar.')
+          builder: (context, child) => viewModel.carregandoTarefas
+              ? Text('Carregando tarefas...')
+              : viewModel.tarefas.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    'Nenhuma tarefa. Por favor, clique no "+" para adicionar a primeira.',
+                    style: TextStyle(fontSize: 20),
+                    textAlign: TextAlign.center,
+                  ),
+                )
               : ListView.separated(
                   itemBuilder: (context, index) {
                     var tarefa = viewModel.tarefas[index];
@@ -75,17 +85,18 @@ class _TarefasHomePageState extends State<TarefasHomePage> {
                       child: ListTile(
                         leading: Checkbox(
                           value: tarefa.completa,
-                          onChanged: (novoEstado) =>
-                              viewModel.definirEstadoDaTarefa(
-                                tarefa.id,
-                                novoEstado ?? false,
-                              ),
+                          onChanged: (novoEstado) async {
+                            await viewModel.definirEstadoDaTarefa(
+                              tarefa.id,
+                              novoEstado ?? false,
+                            );
+                          },
                         ),
                         title: Text(tarefa.titulo),
                         subtitle: Text(tarefa.descricao),
                         trailing: IconButton(
-                          onPressed: () {
-                            viewModel.apagarTarefa(tarefa.id);
+                          onPressed: () async {
+                            await viewModel.apagarTarefa(tarefa.id);
                           },
                           icon: Icon(Icons.delete),
                         ),
