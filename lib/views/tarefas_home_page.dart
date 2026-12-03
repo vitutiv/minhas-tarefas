@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:minhas_tarefas/repositories/cachorro_repository.dart';
+import 'package:minhas_tarefas/views/imagem_cachorro.dart';
 
 import '../repositories/tarefa_repository.dart';
 import '../view_models/tarefa_view_model.dart';
@@ -30,7 +32,7 @@ class _TarefasHomePageState extends State<TarefasHomePage> {
   @override
   void initState() {
     super.initState();
-    viewModel = TarefaViewModel(TarefaRepository());
+    viewModel = TarefaViewModel(TarefaRepository(), CachorroRepository());
     viewModel.inicializarRepositorio();
   }
 
@@ -57,6 +59,14 @@ class _TarefasHomePageState extends State<TarefasHomePage> {
         // Here we take the value from the MyHomePage object that was created by
         // the App.build method, and use it to set our appbar title.
         title: Text(widget.title),
+        actions: [
+          IconButton(
+            onPressed: () {
+              setState(() {});
+            },
+            icon: Icon(Icons.refresh),
+          ),
+        ],
       ),
       body: Center(
         // Center is a layout widget. It takes a single child and positions it
@@ -66,12 +76,19 @@ class _TarefasHomePageState extends State<TarefasHomePage> {
           builder: (context, child) => viewModel.carregandoTarefas
               ? Text('Carregando tarefas...')
               : viewModel.tarefas.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(
-                    'Nenhuma tarefa. Por favor, clique no "+" para adicionar a primeira.',
-                    style: TextStyle(fontSize: 20),
-                    textAlign: TextAlign.center,
+              ? SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(
+                          'Nenhuma tarefa. Por favor, clique no "+" para adicionar a primeira.',
+                          style: TextStyle(fontSize: 20),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      ImagemCachorro(viewModel: viewModel),
+                    ],
                   ),
                 )
               : ListView.separated(

@@ -62,4 +62,12 @@ class TarefaRepository {
       await salvarTarefas();
     }
   }
+
+  // Carrega as tarefas recuperadas para a lista interna.
+  Future<void> carregarTarefas() async {
+    final tarefasSalvas = await obterTarefas();
+    _tarefas
+      ..clear()
+      ..addAll(tarefasSalvas);
+  }
 }
