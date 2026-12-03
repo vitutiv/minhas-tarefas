@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:minhas_tarefas/repositories/cachorro_repository.dart';
 import 'package:minhas_tarefas/view_models/tarefa_view_model.dart';
 
 class ImagemCachorro extends StatelessWidget {
